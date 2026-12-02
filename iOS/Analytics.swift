@@ -6,6 +6,7 @@ enum Analytics {
     private static var seen: [String: Date] = [:]
     private static var curKind = 2
     private static var curOid = 0
+    private static let screenCodes = ["matches": 1, "standings": 2, "me": 3, "feed": 4, "search": 5, "event": 6]
 
     private static func send(_ path: String, _ body: String) {
         guard let u = URL(string: Api.site + path) else { return }
@@ -21,6 +22,9 @@ enum Analytics {
 
     /// Άνοιξε οθόνη (καρτέλες μία φορά ανά 30′, άρθρα/αγώνες ανά 5′, κατηγορίες ανά 10′ — όπως στο Android)
     @MainActor static func screen(_ kind: Int, _ oid: Int = 0, name: String = "") {
+        // «Άλλο» (k=6): κωδικός οθόνης στο o → το 📊 Analytics του site γράφει «Εφαρμογή: Αγώνες» αντί για «Άλλη σελίδα»
+        // (ίδιοι κωδικοί με Android και aekhub-site → aekan_app_screens())
+        let oid = kind == 6 && oid == 0 ? (screenCodes[name] ?? 0) : oid
         curKind = kind; curOid = oid
         guard on else { return }
         let key = "\(kind):\(oid):\(name)"
